@@ -1,0 +1,454 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── ENUMS ─────────────
+
+enum UserRole {
+  ADMIN
+}
+
+enum PartyRoleType {
+  VENDOR
+  CUSTOMER
+}
+
+enum DocumentType {
+  PURCHASE_ORDER
+  BAST
+}
+
+enum SequenceResetPolicy {
+  YEARLY
+  MONTHLY
+  NEVER
+}
+
+// ───────────── AUTH (struktur mengikuti Better Auth) ─────────────
+
+model User {
+  id            String    @id @default(cuid())
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  role          UserRole  @default(ADMIN)
+  isActive      Boolean   @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  sessions  Session[]
+  accounts  Account[]
+  auditLogs AuditLog[]
+  purchaseOrders PurchaseOrder[]
+  bastLetterheads BastLetterhead[]
+  bastDocuments   BastDocument[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String? // hash argon2id
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+// ───────────── MASTER DATA ─────────────
+
+model CompanyProfile {
+  id             String   @id @default("singleton") // dipaksa singleton via CHECK di migration
+  companyName    String
+  legalName      String?
+  address        String
+  phone          String?
+  email          String?
+  website        String?
+  taxNumber      String?
+  defaultPoTerms String?
+  defaultBastStatementGoods    String? // redaksi pernyataan serah terima awal: barang
+  defaultBastStatementWork     String? // pekerjaan
+  defaultBastStatementServices String? // jasa
+  defaultSignerName            String? // penandatangan perusahaan pada BAST
+  defaultSignerTitle           String? 
+  logoStorageKey String? // immutable: upload baru = key baru
+  logoMimeType   String?
+  updatedAt      DateTime @updatedAt
+  updatedById    String?
+}
+
+model Party {
+  id          String   @id @default(cuid())
+  name        String
+  address     String?
+  phone       String?
+  email       String?
+  taxNumber   String?
+  contactName String?
+  notes       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles PartyRole[]
+  purchaseOrders PurchaseOrder[]
+  bastAsHandover BastDocument[] @relation("BastHandoverParty")
+  bastAsReceiver BastDocument[] @relation("BastReceiverParty")
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model PartyRole {
+  partyId String
+  role    PartyRoleType
+  party   Party         @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@id([partyId, role])
+}
+
+// ───────────── NUMBERING ─────────────
+
+model NumberingConfig {
+  id             String              @id @default(cuid())
+  documentType   DocumentType        @unique
+  formatTemplate String // PENDING konfirmasi bisnis
+  prefix         String
+  padding        Int                 @default(4)
+  resetPolicy    SequenceResetPolicy @default(YEARLY)
+  updatedAt      DateTime            @updatedAt
+}
+
+model DocumentSequence {
+  id           String       @id @default(cuid())
+  documentType DocumentType
+  periodKey    String // "2026" | "2026-11" | "ALL"
+  lastValue    Int          @default(0)
+
+  @@unique([documentType, periodKey])
+}
+
+// ───────────── AUDIT ─────────────
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String // "auth.login", "po.issue", ...
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+}
+
+// ───────────── PURCHASE ORDER ─────────────
+
+enum PoType {
+  GOODS
+  SERVICES
+}
+
+enum NumberingMethod {
+  AUTO
+  MANUAL
+}
+
+enum DocumentStatus {
+  DRAFT
+  ISSUING // status teknis sementara saat penerbitan berlangsung
+  ISSUED
+  CANCELLED
+}
+
+enum DiscountType {
+  PERCENT
+  AMOUNT
+}
+
+enum DocumentFileKind {
+  ISSUED_PDF
+}
+
+model PurchaseOrder {
+  id              String          @id @default(cuid())
+  type            PoType
+  status          DocumentStatus  @default(DRAFT)
+  numberingMethod NumberingMethod @default(AUTO)
+  documentNumber  String?         @unique // null selama draft AUTO belum terbit; tidak pernah dipakai ulang
+  documentDate    DateTime        @db.Date
+  reference       String?
+  deliveryDate    DateTime?       @db.Date
+  currency        String          @default("IDR")
+  terms           String? // syarat dan ketentuan
+  notes           String? // "Special Instruction" pada template
+
+  // snapshot (dibekukan saat terbit)
+  companySnapshot Json?
+  partyId         String?
+  partySnapshot   Json
+  partyName       String // denormalisasi untuk pencarian
+
+  // total (dihitung backend)
+  subtotal      Decimal @default(0) @db.Decimal(18, 2)
+  totalDiscount Decimal @default(0) @db.Decimal(18, 2)
+  totalTax      Decimal @default(0) @db.Decimal(18, 2)
+  grandTotal    Decimal @default(0) @db.Decimal(18, 2)
+
+  // siklus hidup
+  issuingStartedAt DateTime?
+  issuedAt         DateTime?
+  issuedById       String?
+  cancelledAt      DateTime?
+  cancelledById    String?
+  cancelReason     String?
+  replacesId       String?
+  version          Int       @default(1) // optimistic locking
+
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  party      Party?          @relation(fields: [partyId], references: [id], onDelete: Restrict)
+  createdBy  User            @relation(fields: [createdById], references: [id])
+  replaces   PurchaseOrder?  @relation("PoReplacement", fields: [replacesId], references: [id])
+  replacedBy PurchaseOrder[] @relation("PoReplacement")
+  items      PurchaseOrderItem[]
+  files      DocumentFile[]
+
+  @@index([status, documentDate])
+  @@index([documentDate])
+  @@index([partyName])
+  @@index([partyId])
+  @@index([type, status])
+  @@index([createdAt])
+}
+
+model PurchaseOrderItem {
+  id              String       @id @default(cuid())
+  purchaseOrderId String
+  lineNo          Int
+  name            String
+  description     String?
+  quantity        Decimal      @db.Decimal(18, 3)
+  unit            String
+  unitPrice       Decimal      @db.Decimal(18, 2)
+  discountType    DiscountType @default(PERCENT)
+  discountValue   Decimal      @default(0) @db.Decimal(18, 2)
+  taxRate         Decimal      @default(0) @db.Decimal(5, 2)
+
+  // hasil hitung backend
+  lineSubtotal Decimal @db.Decimal(18, 2)
+  lineDiscount Decimal @db.Decimal(18, 2)
+  lineTax      Decimal @db.Decimal(18, 2)
+  lineTotal    Decimal @db.Decimal(18, 2)
+
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+
+  @@unique([purchaseOrderId, lineNo])
+}
+
+// Dibuat dengan purchaseOrderId saja. Kolom bastDocumentId ditambahkan di migration Phase 4.
+model DocumentFile {
+  id              String           @id @default(cuid())
+  kind            DocumentFileKind @default(ISSUED_PDF)
+  purchaseOrderId String?
+  bastDocumentId  String?
+  storageKey      String           @unique
+  mimeType        String           @default("application/pdf")
+  sizeBytes       Int
+  sha256          String
+  createdAt       DateTime         @default(now())
+
+  purchaseOrder PurchaseOrder? @relation(fields: [purchaseOrderId], references: [id], onDelete: Restrict)
+  bastDocument  BastDocument?  @relation(fields: [bastDocumentId], references: [id], onDelete: Restrict)
+
+  @@unique([purchaseOrderId, kind])
+  @@unique([bastDocumentId, kind])
+}
+
+// ───────────── BAST DAN KOP SURAT ─────────────
+
+enum BastType {
+  GOODS
+  WORK
+  SERVICES
+}
+
+enum CompanySide {
+  HANDOVER
+  RECEIVER
+  NONE
+}
+
+enum LetterheadScope {
+  LIBRARY
+  DOCUMENT_ONLY
+}
+
+enum LetterheadAlignment {
+  LEFT
+  CENTER
+  RIGHT
+}
+
+model BastLetterhead {
+  id            String          @id @default(cuid())
+  name          String
+  scope         LetterheadScope @default(LIBRARY)
+  storageKey    String          @unique // immutable: unggahan baru selalu berkas baru
+  mimeType      String
+  fileSizeBytes Int
+  widthPx       Int
+  heightPx      Int
+  sha256        String
+
+  // pengaturan render PDF (nilai default PENDING konfirmasi, keputusan K-7)
+  widthMm     Decimal             @default(170) @db.Decimal(6, 2)
+  alignment   LetterheadAlignment @default(CENTER)
+  marginTopMm Decimal             @default(10) @db.Decimal(6, 2)
+  gapBottomMm Decimal             @default(8) @db.Decimal(6, 2)
+
+  isActive    Boolean  @default(true)
+  isDefault   Boolean  @default(false) // hanya satu untuk scope LIBRARY (index partial di migration)
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  createdBy User           @relation(fields: [createdById], references: [id])
+  basts     BastDocument[]
+
+  @@index([scope, isActive])
+}
+
+model BastDocument {
+  id              String          @id @default(cuid())
+  type            BastType
+  status          DocumentStatus  @default(DRAFT)
+  numberingMethod NumberingMethod @default(AUTO)
+  documentNumber  String?         @unique // null selama draft AUTO belum terbit
+  documentDate    DateTime        @db.Date
+  location        String?
+  statement       String? // pernyataan serah terima
+  notes           String?
+
+  // pihak: perusahaan dapat menjadi penyerah, penerima, atau tidak keduanya (keputusan D-5 dan K-2)
+  companySide     CompanySide @default(NONE)
+  companySnapshot Json? // dibekukan saat terbit
+
+  handoverPartyId     String?
+  handoverSnapshot    Json
+  handoverName        String // denormalisasi untuk pencarian
+  handoverSignerName  String?
+  handoverSignerTitle String?
+
+  receiverPartyId     String?
+  receiverSnapshot    Json
+  receiverName        String // denormalisasi untuk pencarian
+  receiverSignerName  String?
+  receiverSignerTitle String?
+
+  typeDetails     Json? // field tingkat dokumen per jenis (divalidasi Zod discriminated union)
+  referenceFields Json? // Customer ID, Contract ID, dst. (opsional)
+
+  // kop surat
+  letterheadId       String?
+  letterheadSnapshot Json? // kunci file + parameter render, dibekukan saat terbit
+
+  // siklus hidup
+  issuingStartedAt DateTime?
+  issuedAt         DateTime?
+  issuedById       String?
+  cancelledAt      DateTime?
+  cancelledById    String?
+  cancelReason     String?
+  replacesId       String?
+  version          Int       @default(1) // optimistic locking
+
+  createdById String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  handoverParty Party?          @relation("BastHandoverParty", fields: [handoverPartyId], references: [id], onDelete: Restrict)
+  receiverParty Party?          @relation("BastReceiverParty", fields: [receiverPartyId], references: [id], onDelete: Restrict)
+  letterhead    BastLetterhead? @relation(fields: [letterheadId], references: [id], onDelete: Restrict)
+  createdBy     User            @relation(fields: [createdById], references: [id])
+  replaces      BastDocument?   @relation("BastReplacement", fields: [replacesId], references: [id])
+  replacedBy    BastDocument[]  @relation("BastReplacement")
+  items         BastItem[]
+  files         DocumentFile[]
+
+  @@index([status, documentDate])
+  @@index([documentDate])
+  @@index([handoverName])
+  @@index([receiverName])
+  @@index([handoverPartyId])
+  @@index([receiverPartyId])
+  @@index([letterheadId])
+  @@index([type, status])
+  @@index([createdAt])
+}
+
+model BastItem {
+  id             String   @id @default(cuid())
+  bastDocumentId String
+  lineNo         Int
+  name           String
+  description    String?
+  quantity       Decimal? @db.Decimal(18, 3)
+  unit           String?
+  notes          String?
+  attributes     Json? // kondisi / tanggal selesai / lokasi, sesuai jenis BAST
+
+  bastDocument BastDocument @relation(fields: [bastDocumentId], references: [id], onDelete: Cascade)
+
+  @@unique([bastDocumentId, lineNo])
+}

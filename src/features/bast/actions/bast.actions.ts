@@ -1,0 +1,43 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { runAction } from "@/server/action";
+import { requireUser } from "@/server/auth/dal";
+import { bastDraftSchema } from "../schemas/bast-draft.schema";
+import { createBastDraft, deleteBastDraft, updateBastDraft } from "../services/bast-draft.service";
+
+const BAST_LIST_PATH = "/bast";
+
+const versionSchema = z.number().int().positive();
+
+export async function createBastDraftAction(input: unknown) {
+  return runAction(async () => {
+    const user = await requireUser();
+    const bast = await createBastDraft(user.id, bastDraftSchema.parse(input));
+    revalidatePath(BAST_LIST_PATH);
+    return bast;
+  });
+}
+
+export async function updateBastDraftAction(id: string, expectedVersion: number, input: unknown) {
+  return runAction(async () => {
+    const user = await requireUser();
+    const result = await updateBastDraft(
+      user.id,
+      id,
+      versionSchema.parse(expectedVersion),
+      bastDraftSchema.parse(input),
+    );
+    revalidatePath(BAST_LIST_PATH);
+    return result;
+  });
+}
+
+export async function deleteBastDraftAction(id: string) {
+  return runAction(async () => {
+    const user = await requireUser();
+    await deleteBastDraft(user.id, id);
+    revalidatePath(BAST_LIST_PATH);
+  });
+}
