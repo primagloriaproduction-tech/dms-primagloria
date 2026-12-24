@@ -1,5 +1,5 @@
 import "server-only";
-import type { PrismaClient } from "@/generated/prisma/client";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { prisma } from "@/server/db";
 import type { PoHeaderData, PoIssueData, PoItemRow } from "../po.types";
 
@@ -53,12 +53,17 @@ export async function deleteDraftById(id: string, db: Db = prisma): Promise<numb
   return count;
 }
 
-export function countPurchaseOrders(db: Db = prisma) {
-  return db.purchaseOrder.count();
+export function countPurchaseOrders(where: Prisma.PurchaseOrderWhereInput = {}, db: Db = prisma) {
+  return db.purchaseOrder.count({ where });
 }
 
-export function findPurchaseOrderList(page: { skip: number; take: number }, db: Db = prisma) {
+export function findPurchaseOrderList(
+  page: { skip: number; take: number },
+  where: Prisma.PurchaseOrderWhereInput = {},
+  db: Db = prisma,
+) {
   return db.purchaseOrder.findMany({
+    where,
     select: {
       id: true,
       type: true,

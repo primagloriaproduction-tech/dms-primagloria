@@ -73,12 +73,17 @@ export async function deleteBastDraftById(id: string, db: Db = prisma): Promise<
   return count;
 }
 
-export function countBasts(db: Db = prisma) {
-  return db.bastDocument.count();
+export function countBasts(where: Prisma.BastDocumentWhereInput = {}, db: Db = prisma) {
+  return db.bastDocument.count({ where });
 }
 
-export function findBastList(page: { skip: number; take: number }, db: Db = prisma) {
+export function findBastList(
+  page: { skip: number; take: number },
+  where: Prisma.BastDocumentWhereInput = {},
+  db: Db = prisma,
+) {
   return db.bastDocument.findMany({
+    where,
     select: {
       id: true,
       type: true,

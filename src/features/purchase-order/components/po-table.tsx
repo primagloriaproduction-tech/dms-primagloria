@@ -43,13 +43,13 @@ const columns: Column<PoListItem>[] = [
   },
 ];
 
-export function PoTable({ items }: { items: PoListItem[] }) {
+export function PoTable({ items, emptyMessage }: { items: PoListItem[]; emptyMessage?: string }) {
   return (
     <DataTable
       columns={columns}
       rows={items}
       getRowKey={(po) => po.id}
-      emptyMessage="Belum ada Purchase Order. Klik Buat Purchase Order untuk memulai."
+      emptyMessage={emptyMessage ?? "Belum ada Purchase Order. Klik Buat Purchase Order untuk memulai."}
     />
   );
 }

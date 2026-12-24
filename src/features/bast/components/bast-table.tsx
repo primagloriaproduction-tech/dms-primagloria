@@ -37,13 +37,13 @@ const columns: Column<BastListItem>[] = [
   },
 ];
 
-export function BastTable({ items }: { items: BastListItem[] }) {
+export function BastTable({ items, emptyMessage }: { items: BastListItem[]; emptyMessage?: string }) {
   return (
     <DataTable
       columns={columns}
       rows={items}
       getRowKey={(bast) => bast.id}
-      emptyMessage="Belum ada BAST. Klik Buat BAST untuk memulai."
+      emptyMessage={emptyMessage ?? "Belum ada BAST. Klik Buat BAST untuk memulai."}
     />
   );
 }

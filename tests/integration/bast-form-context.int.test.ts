@@ -89,12 +89,13 @@ describe("listBasts", () => {
       );
     }
 
-    const first = await listBasts(1);
+    const filters = { search: "" };
+    const first = await listBasts(filters, 1);
     expect(first.pagination).toMatchObject({ total: 21, totalPages: 2 });
     expect(first.items).toHaveLength(20);
     expect(first.items[0].receiverName).toBe("Penerima 20");
 
-    const second = await listBasts(2);
+    const second = await listBasts(filters, 2);
     expect(second.items.map((item) => item.receiverName)).toEqual(["Penerima 0"]);
   }, 60_000);
 });

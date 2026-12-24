@@ -6,18 +6,22 @@ import { BastTable } from "@/features/bast/components/bast-table";
 import { listBasts } from "@/features/bast/services/bast-query.service";
 import { parsePage } from "@/lib/pagination";
 import { requireUser } from "@/server/auth/dal";
+import { BAST_TYPE_LABELS, BAST_TYPES,  } from "@/features/bast/bast.constants";
+import { parseDocumentFilters, SearchParams, isFiltered } from "@/features/documents/document.filters";
+import { DocumentFilterBar } from "@/components/document/document-filter-bar";
 
 export const metadata: Metadata = { title: "BAST" };
 
 export default async function BastListPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<SearchParams>;
 }) {
   await requireUser();
 
-  const { page } = await searchParams;
-  const { items, pagination } = await listBasts(parsePage(page));
+  const params = await searchParams;
+  const filters = parseDocumentFilters(params, BAST_TYPES);
+  const { items, pagination } = await listBasts(filters, parsePage(params.page));
 
   return (
     <div className="space-y-6">
@@ -33,7 +37,16 @@ export default async function BastListPage({
         </Link>
       </div>
 
-      <BastTable items={items} />
+      <DocumentFilterBar
+        basePath="/bast"
+        filters={filters}
+        typeLabels={BAST_TYPE_LABELS}
+        searchPlaceholder="Nomor atau nama pihak"
+      />
+      <BastTable
+        items={items}
+        emptyMessage={isFiltered(filters) ? "Tidak ada BAST yang cocok dengan filter." : undefined}
+      />
       <Pagination
         basePath="/bast"
         query={{}}

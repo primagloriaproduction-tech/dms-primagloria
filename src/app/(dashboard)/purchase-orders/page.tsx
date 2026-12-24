@@ -17,7 +17,7 @@ export default async function PurchaseOrdersPage({
   await requireUser();
 
   const { page } = await searchParams;
-  const { items, pagination } = await listPurchaseOrders(parsePage(page));
+  const { items, pagination } = await listPurchaseOrders({ search: "" }, parsePage(page));
 
   return (
     <div className="space-y-6">
