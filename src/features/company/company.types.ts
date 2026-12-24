@@ -13,4 +13,5 @@ export type CompanyProfileValues = {
   defaultBastStatementServices: string | null;
   defaultSignerName: string | null;
   defaultSignerTitle: string | null;
+  defaultBastNotes: string | null;
 };

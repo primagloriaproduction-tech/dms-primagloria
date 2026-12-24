@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Controller, FormProvider, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,7 +15,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { NUMBERING_METHODS, NUMBERING_METHOD_LABELS } from "@/features/documents/document.constants";
 import type { PartyOption } from "@/features/parties/party.types";
 import { createBastDraftAction, updateBastDraftAction } from "../actions/bast.actions";
-import { BAST_TYPES, BAST_TYPE_LABELS, type BastTypeValue, type CompanySideValue } from "../bast.constants";
+import {
+  BAST_TYPES,
+  BAST_TYPE_LABELS,
+  STATEMENT_FORMAT_HINT,
+  type BastTypeValue,
+  type CompanySideValue,
+} from "../bast.constants";
 import { defaultNewPartyRole, isUntouchedStatement } from "../bast.builders";
 import { BAST_ITEM_SECTION_TITLES } from "../bast.item-fields";
 import type { BastFormContext } from "../services/bast-form.service";
@@ -61,8 +67,6 @@ export function BastForm({ defaultValues, context, initialParties, existing }: P
     setValue,
     companySigner: context.companySigner,
   });
-
-  const previousType = useRef<BastTypeValue>(defaultValues.type);
 
   /** Redaksi pernyataan ikut berganti hanya bila belum Anda ubah. */
   /** Redaksi pernyataan ikut berganti hanya bila belum Anda ubah. */
@@ -195,7 +199,7 @@ export function BastForm({ defaultValues, context, initialParties, existing }: P
                   <Input id="handoverSignerName" {...register("handoverSignerName")} />
                 </FormField>
                 <FormField
-                  label="Jabatan"
+                  label="Jabatan atau keterangan"
                   htmlFor="handoverSignerTitle"
                   error={errors.handoverSignerTitle?.message}
                 >
@@ -259,7 +263,7 @@ export function BastForm({ defaultValues, context, initialParties, existing }: P
           <FormField
             label="Pernyataan serah terima"
             htmlFor="statement"
-            hint="Terisi dari redaksi awal di Profil Perusahaan, dan dapat diubah per dokumen."
+            hint={`Terisi dari redaksi awal di Profil Perusahaan, dan dapat diubah per dokumen. ${STATEMENT_FORMAT_HINT}`}
             error={errors.statement?.message}
           >
             <Textarea id="statement" rows={4} {...register("statement")} />

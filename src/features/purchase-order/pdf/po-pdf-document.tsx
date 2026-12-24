@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/alt-text -- @react-pdf/renderer Image does not support alt. */
 import type { ReactElement } from "react";
 import { Document, Image, Page, Text, View, type DocumentProps } from "@react-pdf/renderer";
 import { PO_PDF_LABELS as L } from "./po-pdf.labels";

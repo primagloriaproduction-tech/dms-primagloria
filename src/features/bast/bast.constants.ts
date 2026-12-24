@@ -25,3 +25,5 @@ export const BAST_REFERENCE_FIELDS = [
 ] as const;
 
 export type BastReferenceKey = (typeof BAST_REFERENCE_FIELDS)[number]["key"];
+
+export const STATEMENT_FORMAT_HINT = "Format pernyataan: **teks** untuk tebal, _teks_ untuk miring.";

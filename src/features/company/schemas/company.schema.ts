@@ -26,6 +26,7 @@ export const companyProfileSchema = z.object({
   defaultBastStatementServices: optionalText(5000),
   defaultSignerName: optionalText(150),
   defaultSignerTitle: optionalText(100),
+  defaultBastNotes: optionalText(2000),
 });
 
 export type CompanyProfileInput = z.infer<typeof companyProfileSchema>;

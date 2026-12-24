@@ -1,5 +1,4 @@
 import { StyleSheet } from "@react-pdf/renderer";
-import { table } from "console";
 
 const COLOR = {
   ink: "#111111",

@@ -13,6 +13,7 @@ export type BastFormContext = {
   companyName: string;
   companySigner: Signer;
   statementDefaults: Record<BastTypeValue, string>;
+  notesDefault: string;
 };
 
 export async function loadBastFormContext(
@@ -40,5 +41,6 @@ export async function loadBastFormContext(
       WORK: company.defaultBastStatementWork ?? "",
       SERVICES: company.defaultBastStatementServices ?? "",
     },
+    notesDefault: company.defaultBastNotes ?? "",
   };
 }

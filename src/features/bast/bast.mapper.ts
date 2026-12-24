@@ -164,6 +164,7 @@ type EmptyFormOptions = {
   defaultLetterheadId: string;
   statementDefaults: Record<BastTypeValue, string>;
   companySigner: Signer;
+  notesDefault: string;
 };
 
 /** Nilai awal form BAST baru: BAST barang, perusahaan sebagai penyerah. */
@@ -175,7 +176,7 @@ export function buildEmptyBastForm(options: EmptyFormOptions): BastDraftInput {
     documentDate: options.today,
     location: "",
     statement: options.statementDefaults.GOODS,
-    notes: "",
+    notes: options.notesDefault,
     handover: { source: "COMPANY" },
     handoverSignerName: options.companySigner.name,
     handoverSignerTitle: options.companySigner.title,

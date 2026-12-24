@@ -67,6 +67,7 @@ describe("buildEmptyBastForm", () => {
     defaultLetterheadId: "kop-1",
     statementDefaults: { GOODS: "Redaksi barang", WORK: "Redaksi kerja", SERVICES: "Redaksi jasa" },
     companySigner,
+    notesDefault: "Catatan bawaan",
   });
 
   it("BAST barang, perusahaan sebagai penyerah, dengan isian awal dari perusahaan", () => {
@@ -75,6 +76,7 @@ describe("buildEmptyBastForm", () => {
       numberingMethod: "AUTO",
       documentDate: "2026-12-02",
       statement: "Redaksi barang",
+      notes: "Catatan bawaan",
       handover: { source: "COMPANY" },
       handoverSignerName: "Direktur Uji",
       handoverSignerTitle: "Direktur",

@@ -30,6 +30,7 @@ const PROFILE_FIELDS = [
   "defaultBastStatementServices",
   "defaultSignerName",
   "defaultSignerTitle",
+  "defaultBastNotes",
 ] as const;
 
 function toProfileValues(input: CompanyProfileInput): CompanyProfileValues {
@@ -47,6 +48,7 @@ function toProfileValues(input: CompanyProfileInput): CompanyProfileValues {
     defaultBastStatementServices: emptyToNull(input.defaultBastStatementServices),
     defaultSignerName: emptyToNull(input.defaultSignerName),
     defaultSignerTitle: emptyToNull(input.defaultSignerTitle),
+    defaultBastNotes: emptyToNull(input.defaultBastNotes),
   };
 }
 

@@ -15,6 +15,7 @@ export default async function NewBastPage() {
     today: getJakartaDateOnly(),
     defaultLetterheadId: context.letterheads.find((letterhead) => letterhead.isDefault)?.id ?? "",
     statementDefaults: context.statementDefaults,
+    notesDefault: context.notesDefault,
     companySigner: context.companySigner,
   });
 

@@ -15,6 +15,7 @@ const valid = {
   defaultBastStatementServices: "",
   defaultSignerName: "",
   defaultSignerTitle: "",
+  defaultBastNotes: "",
 };
 
 describe("companyProfileSchema", () => {

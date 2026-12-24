@@ -16,5 +16,6 @@ export function toFormValues(profile: CompanyProfileValues): CompanyProfileInput
     defaultBastStatementServices: profile.defaultBastStatementServices ?? "",
     defaultSignerName: profile.defaultSignerName ?? "",
     defaultSignerTitle: profile.defaultSignerTitle ?? "",
+    defaultBastNotes: profile.defaultBastNotes ?? "",
   };
 }

@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { updateCompanyProfileAction } from "../actions/company.actions";
 import { companyProfileSchema, type CompanyProfileInput } from "../schemas/company.schema";
+import { STATEMENT_FORMAT_HINT } from "@/features/bast/bast.constants";
 
 export function CompanyProfileForm({ defaultValues }: { defaultValues: CompanyProfileInput }) {
   const {
@@ -91,6 +92,7 @@ export function CompanyProfileForm({ defaultValues }: { defaultValues: CompanyPr
       <div className="space-y-4 border-t pt-4">
         <div>
           <h3 className="text-sm font-medium">Isian awal dokumen BAST</h3>
+          <p className="text-xs text-muted-foreground">{STATEMENT_FORMAT_HINT}</p>
           <p className="text-xs text-muted-foreground">
             Menjadi isian awal pada BAST baru dan dapat diubah per dokumen. Kosongkan bila belum ada
             redaksi baku.
@@ -132,13 +134,21 @@ export function CompanyProfileForm({ defaultValues }: { defaultValues: CompanyPr
             <Input id="defaultSignerName" {...register("defaultSignerName")} />
           </FormField>
           <FormField
-            label="Jabatan penandatangan"
+            label="Jabatan atau keterangan penandatangan"
             htmlFor="defaultSignerTitle"
             error={errors.defaultSignerTitle?.message}
           >
             <Input id="defaultSignerTitle" {...register("defaultSignerTitle")} />
           </FormField>
         </div>
+
+        <FormField
+          label="Catatan default BAST"
+          htmlFor="defaultBastNotes"
+          error={errors.defaultBastNotes?.message}
+        >
+          <Textarea id="defaultBastNotes" rows={3} {...register("defaultBastNotes")} />
+        </FormField>
       </div>
 
       <Button type="submit" disabled={!isDirty || isSubmitting}>
