@@ -2,6 +2,8 @@ import type { NumberingMethodValue } from "@/features/documents/document.constan
 import type { PartySnapshot } from "@/features/parties/party-snapshot";
 import type { BastTypeValue, CompanySideValue } from "./bast.constants";
 import type { DocumentStatusValue } from "@/features/documents/document.constants";
+import type { CompanySnapshot } from "@/features/company/company-snapshot";
+import type { LetterheadSnapshot } from "./letterhead-snapshot";
 
 /** Detail tingkat dokumen untuk BAST jasa. */
 export type BastTypeDetails = {
@@ -55,4 +57,16 @@ export type BastListItem = {
   documentDate: Date;
   handoverName: string;
   receiverName: string;
+};
+
+/** Data yang dibekukan saat draft diklaim untuk diterbitkan. */
+export type BastIssueData = {
+  documentNumber: string;
+  companySnapshot: CompanySnapshot;
+  handoverSnapshot: PartySnapshot;
+  handoverName: string;
+  receiverSnapshot: PartySnapshot;
+  receiverName: string;
+  letterheadSnapshot: LetterheadSnapshot;
+  issuingStartedAt: Date;
 };

@@ -41,11 +41,7 @@ const isZero = (value: DecimalLike) => value.toFixed(2) === "0.00";
 const money = (value: DecimalLike) => formatIdr(value.toFixed(2));
 const percent = (value: DecimalLike) => `${formatQuantity(value.toFixed(3))}%`;
 
-export function logoFormatFromMime(mimeType: string): "png" | "jpg" | null {
-  if (mimeType === "image/png") return "png";
-  if (mimeType === "image/jpeg") return "jpg";
-  return null;
-}
+export { imageFormatFromMime as logoFormatFromMime } from "@/lib/pdf-image";
 
 function buildItems(items: PoRecordForPdf["items"]): PoPdfItem[] {
   return items.map((item, index) => ({

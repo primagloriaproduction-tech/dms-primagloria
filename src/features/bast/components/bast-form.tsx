@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { NUMBERING_METHODS, NUMBERING_METHOD_LABELS } from "@/features/documents/document.constants";
 import type { PartyOption } from "@/features/parties/party.types";
-import { createBastDraftAction, updateBastDraftAction } from "../actions/bast.actions";
+import { createBastDraftAction, updateBastDraftAction, issueBastDraftAction } from "../actions/bast.actions";
 import {
   BAST_TYPES,
   BAST_TYPE_LABELS,
@@ -40,6 +40,13 @@ type Props = {
   /** Diisi saat mengubah draft yang sudah ada. */
   existing?: { id: string; version: number; allocatedNumber: string | null };
 };
+
+
+type SavedDraft = { id: string; version: number };
+type FailedResult = { message: string; fieldErrors?: Record<string, string[]> };
+
+const ISSUE_CONFIRMATION =
+  "Terbitkan dokumen ini? Nomor dokumen akan dialokasikan dan dokumen tidak dapat diubah lagi.";
 
 export function BastForm({ defaultValues, context, initialParties, existing }: Props) {
   const router = useRouter();
@@ -84,27 +91,66 @@ export function BastForm({ defaultValues, context, initialParties, existing }: P
 
   const hasReferenceValues = Object.values(defaultValues.referenceFields).some(Boolean);
 
-  async function onSubmit(values: BastDraftInput) {
+  function reportFailure(result: FailedResult) {
+    applyFieldErrors(setError, result.fieldErrors);
+    setFormError(result.message);
+    toast.error(result.message);
+  }
+
+  /** Menyimpan draft. Mengembalikan id dan versi terbaru, atau null bila gagal. */
+  async function saveDraft(values: BastDraftInput): Promise<SavedDraft | null> {
     setFormError(null);
 
-    const result = existing
-      ? await updateBastDraftAction(existing.id, existing.version, values)
-      : await createBastDraftAction(values);
-
-    if (!result.ok) {
-      applyFieldErrors(setError, result.fieldErrors);
-      setFormError(result.message);
-      toast.error(result.message);
-      return;
+    if (existing) {
+      const result = await updateBastDraftAction(existing.id, existing.version, values);
+      if (!result.ok) {
+        reportFailure(result);
+        return null;
+      }
+      return { id: existing.id, version: result.data.version };
     }
+
+    const result = await createBastDraftAction(values);
+    if (!result.ok) {
+      reportFailure(result);
+      return null;
+    }
+    return { id: result.data.id, version: result.data.version };
+  }
+
+  async function onSaveDraft(values: BastDraftInput) {
+    if (!(await saveDraft(values))) return;
 
     toast.success(isEdit ? "Draft diperbarui." : "Draft disimpan.");
     router.push("/bast");
   }
 
+  async function onSaveAndIssue(values: BastDraftInput) {
+    if (!window.confirm(ISSUE_CONFIRMATION)) return;
+
+    const saved = await saveDraft(values);
+    if (!saved) return;
+
+    const issued = await issueBastDraftAction(saved.id, saved.version);
+    if (issued.ok) {
+      toast.success(`Dokumen terbit dengan nomor ${issued.data.documentNumber}.`);
+      router.push(`/bast/${saved.id}`);
+      return;
+    }
+
+    // Draft sudah tersimpan: jangan sampai penyimpanan berikutnya membuat draft ganda.
+    if (isEdit) {
+      reportFailure(issued);
+      router.refresh();
+    } else {
+      toast.error(`Draft tersimpan, tetapi penerbitan gagal: ${issued.message}`);
+      router.replace(`/bast/${saved.id}/edit`);
+    }
+  }
+
   return (
     <FormProvider {...form}>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
+      <form onSubmit={handleSubmit(onSaveDraft)} className="space-y-6" noValidate>
         <FormSection title="Informasi dokumen">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <FormField label="Jenis BAST" htmlFor="type" error={errors.type?.message}>
@@ -296,6 +342,14 @@ export function BastForm({ defaultValues, context, initialParties, existing }: P
         <div className="flex gap-2">
           <Button type="submit" disabled={isSubmitting}>
             {isSubmitting ? "Menyimpan..." : "Simpan draft"}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={isSubmitting}
+            onClick={handleSubmit(onSaveAndIssue)}
+          >
+            Simpan & terbitkan
           </Button>
           <Button type="button" variant="outline" onClick={() => router.push("/bast")}>
             Batal

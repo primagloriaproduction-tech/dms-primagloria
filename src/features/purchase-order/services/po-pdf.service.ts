@@ -11,6 +11,7 @@ import { buildPoPdfData, logoFormatFromMime, type PoRecordForPdf } from "../pdf/
 import { PoDocument } from "../pdf/po-pdf-document";
 import type { PdfLogo } from "../pdf/po-pdf.types";
 import { findIssuedPdfFile, findPurchaseOrderById } from "../repositories/po.repository";
+import { readArchivedPdf } from "@/features/documents/issuing/read-archived-pdf";
 
 type PurchaseOrderRecord = NonNullable<Awaited<ReturnType<typeof findPurchaseOrderById>>>;
 type PdfRequest = { userId: string; disposition: "inline" | "attachment" };
@@ -45,14 +46,7 @@ async function getDraftPreview(po: PurchaseOrderRecord): Promise<PdfResult> {
 }
 
 async function getArchivedPdf(po: PurchaseOrderRecord, request: PdfRequest): Promise<PdfResult> {
-  const file = await findIssuedPdfFile(po.id);
-  if (!file) throw new AppError("Arsip PDF dokumen ini tidak ditemukan.", "ARCHIVE_MISSING");
-
-  const buffer = await storage.get(file.storageKey);
-  if (!buffer) throw new AppError("File arsip PDF hilang dari penyimpanan.", "ARCHIVE_MISSING");
-  if (sha256Hex(buffer) !== file.sha256) {
-    throw new AppError("File arsip PDF tidak lolos pemeriksaan integritas.", "ARCHIVE_CORRUPT");
-  }
+  const buffer = await readArchivedPdf(await findIssuedPdfFile(po.id));
 
   await recordAudit({
     userId: request.userId,

@@ -1,9 +1,9 @@
 import "server-only";
 import { Prisma, type PrismaClient } from "@/generated/prisma/client";
 import { prisma } from "@/server/db";
-import type { BastHeaderData, BastItemRow } from "../bast.types";
+import type { BastHeaderData, BastItemRow, BastIssueData } from "../bast.types";
 
-type Db = Pick<PrismaClient, "bastDocument" | "bastItem">;
+type Db = Pick<PrismaClient, "bastDocument" | "bastItem" | "documentFile">;
 
 // Kolom JSON opsional: saat membuat cukup dikosongkan (undefined), saat mengubah harus
 // dihapus secara eksplisit dengan Prisma.DbNull.
@@ -91,5 +91,75 @@ export function findBastList(page: { skip: number; take: number }, db: Db = pris
     orderBy: { createdAt: "desc" },
     skip: page.skip,
     take: page.take,
+  });
+}
+
+/** Klaim draft untuk diterbitkan. Hanya berhasil jika versi cocok dan masih DRAFT. */
+export async function claimBastForIssuing(
+  id: string,
+  expectedVersion: number,
+  data: BastIssueData,
+  db: Db = prisma,
+): Promise<number> {
+  const { count } = await db.bastDocument.updateMany({
+    where: { id, version: expectedVersion, status: "DRAFT" },
+    data: { ...data, status: "ISSUING", version: { increment: 1 } },
+  });
+  return count;
+}
+
+export async function claimStaleBastIssuing(
+  id: string,
+  previousStartedAt: Date | null,
+  now: Date,
+  db: Db = prisma,
+): Promise<number> {
+  const { count } = await db.bastDocument.updateMany({
+    where: { id, status: "ISSUING", issuingStartedAt: previousStartedAt },
+    data: { issuingStartedAt: now },
+  });
+  return count;
+}
+
+export async function markBastIssued(
+  id: string,
+  issuedById: string,
+  issuedAt: Date,
+  db: Db = prisma,
+): Promise<number> {
+  const { count } = await db.bastDocument.updateMany({
+    where: { id, status: "ISSUING" },
+    data: { status: "ISSUED", issuedAt, issuedById },
+  });
+  return count;
+}
+
+/** Nomor dokumen tidak dikosongkan: percobaan ulang memakai nomor yang sama. */
+export async function revertBastIssuingToDraft(id: string, db: Db = prisma): Promise<number> {
+  const { count } = await db.bastDocument.updateMany({
+    where: { id, status: "ISSUING" },
+    data: { status: "DRAFT", issuingStartedAt: null, version: { increment: 1 } },
+  });
+  return count;
+}
+
+export function insertBastDocumentFile(
+  data: { bastDocumentId: string; storageKey: string; sizeBytes: number; sha256: string },
+  db: Db = prisma,
+) {
+  return db.documentFile.create({ data });
+}
+
+export function findIssuedBastPdfFile(bastDocumentId: string, db: Db = prisma) {
+  return db.documentFile.findFirst({ where: { bastDocumentId, kind: "ISSUED_PDF" } });
+}
+
+export function findBastDetail(id: string, db: Db = prisma) {
+  return db.bastDocument.findUnique({
+    where: { id },
+    include: {
+      items: { orderBy: { lineNo: "asc" } },
+      createdBy: { select: { name: true } },
+    },
   });
 }

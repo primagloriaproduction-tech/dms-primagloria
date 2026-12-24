@@ -41,3 +41,25 @@ export async function deleteBastDraftAction(id: string) {
     revalidatePath(BAST_LIST_PATH);
   });
 }
+
+import { issueBast, retryIssueBast } from "../services/bast-issue.service";
+
+export async function issueBastDraftAction(id: string, expectedVersion: number) {
+  return runAction(async () => {
+    const user = await requireUser();
+    const result = await issueBast(user.id, id, versionSchema.parse(expectedVersion));
+    revalidatePath(BAST_LIST_PATH);
+    revalidatePath(`${BAST_LIST_PATH}/${id}`);
+    return result;
+  });
+}
+
+export async function retryIssueBastAction(id: string) {
+  return runAction(async () => {
+    const user = await requireUser();
+    const result = await retryIssueBast(user.id, id);
+    revalidatePath(BAST_LIST_PATH);
+    revalidatePath(`${BAST_LIST_PATH}/${id}`);
+    return result;
+  });
+}

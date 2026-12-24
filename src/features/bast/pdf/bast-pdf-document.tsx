@@ -130,7 +130,7 @@ function Statement({ data }: SectionProps) {
 function Signatures({ data }: SectionProps) {
   return (
     <View style={styles.signatureBlock} wrap={false}>
-      <Text>{data.dateline}</Text>
+      <Text style={styles.dateline}>{data.dateline}</Text>
       <View style={styles.signatureRow}>
         {data.signatures.map((signature, index) => (
           <View key={index} style={styles.signature}>

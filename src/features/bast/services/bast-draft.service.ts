@@ -67,7 +67,7 @@ async function resolveCompanyParty(): Promise<ResolvedParty> {
   return { partyId: null, snapshot: partySnapshotFromCompany(await getCompanySnapshot()) };
 }
 
-async function resolveMasterParty(partyId: string, side: BastSide, tx: Tx): Promise<ResolvedParty> {
+export async function resolveMasterParty(partyId: string, side: BastSide, tx: Tx): Promise<ResolvedParty> {
   const master = await findPartyById(partyId, tx);
 
   if (!master) throw partyError(side, "Pihak tidak ditemukan.");

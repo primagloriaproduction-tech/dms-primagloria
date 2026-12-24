@@ -58,11 +58,11 @@ export function seedCompany(address = "Jl. Contoh No. 1, Semarang") {
   });
 }
 
-export function seedNumbering() {
+export function seedNumbering(documentType: "PURCHASE_ORDER" | "BAST" = "PURCHASE_ORDER") {
   return prisma.numberingConfig.create({
     data: {
-      documentType: "PURCHASE_ORDER",
-      prefix: "PO",
+      documentType,
+      prefix: documentType === "PURCHASE_ORDER" ? "PO" : "BAST",
       formatTemplate: "{PREFIX}/PG/{YYYY}/{SEQ}",
       padding: 4,
       resetPolicy: "YEARLY",

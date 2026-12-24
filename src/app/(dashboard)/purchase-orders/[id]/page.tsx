@@ -5,13 +5,15 @@ import { StatusBadge } from "@/components/document/status-badge";
 import { buttonVariants } from "@/components/ui/button";
 import { parseCompanySnapshot } from "@/features/company/company-snapshot";
 import { PoDetail } from "@/features/purchase-order/components/po-detail";
-import { RetryIssueButton } from "@/features/purchase-order/components/retry-issue-button";
 import { buildPoPdfData } from "@/features/purchase-order/pdf/po-pdf.data";
 import { PO_TYPE_LABELS } from "@/features/purchase-order/po.constants";
 import { isIssuingStale } from "@/features/documents/issuing/issuing.rules";
 import { getPurchaseOrderDetail } from "@/features/purchase-order/services/po-query.service";
 import { formatDateTime } from "@/lib/format-date";
 import { requireUser } from "@/server/auth/dal";
+import { ArchiveLinks } from "@/components/document/archive-links";
+import { IssuingNotice } from "@/components/document/issuing-notice";
+import { retryIssuePoAction } from "@/features/purchase-order/actions/po.actions";
 
 export const metadata: Metadata = { title: "Detail Purchase Order" };
 
@@ -50,28 +52,12 @@ export default async function PurchaseOrderDetailPage({
           <Link href="/purchase-orders" className={buttonVariants({ variant: "ghost" })}>
             Kembali
           </Link>
-          {hasArchive ? (
-            <>
-              <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline" })}>
-                Lihat PDF
-              </a>
-              <a href={`${pdfUrl}?download=1`} className={buttonVariants()}>
-                Unduh PDF
-              </a>
-            </>
-          ) : null}
+          {hasArchive ? <ArchiveLinks pdfUrl={pdfUrl} /> : null}
         </div>
       </div>
 
       {po.status === "ISSUING" ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          <p>
-            {isStuck
-              ? "Proses penerbitan tampaknya terhenti. Anda dapat mencoba menerbitkan ulang dengan nomor yang sama."
-              : "Dokumen sedang diterbitkan. Muat ulang halaman beberapa saat lagi."}
-          </p>
-          {isStuck ? <RetryIssueButton poId={po.id} /> : null}
-        </div>
+        <IssuingNotice isStuck={isStuck} retry={retryIssuePoAction.bind(null, po.id)} />
       ) : null}
 
       <PoDetail

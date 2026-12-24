@@ -56,6 +56,7 @@ export const styles = StyleSheet.create({
 
   statement: { marginTop: 10, textAlign: "justify" },
 
+  dateline: { textAlign: "center" },
   signatureBlock: { marginTop: 18 },
   signatureRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 6 },
   signature: { width: "42%", textAlign: "center" },
