@@ -114,6 +114,7 @@ model CompanyProfile {
   defaultBastStatementServices String? // jasa
   defaultSignerName            String? // penandatangan perusahaan pada BAST
   defaultSignerTitle           String? 
+  defaultBastNotes             String? // isian awal catatan pada BAST
   logoStorageKey String? // immutable: upload baru = key baru
   logoMimeType   String?
   updatedAt      DateTime @updatedAt

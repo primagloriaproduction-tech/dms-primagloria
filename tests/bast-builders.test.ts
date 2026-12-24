@@ -77,6 +77,32 @@ describe("buildBastItemRows", () => {
     expect(row.attributes).toBeNull();
     expect(row.quantity).toBeNull();
   });
+
+  it("BAST jasa menyimpan field instalasi sebagai atribut item", () => {
+    const [row] = buildBastItemRows(
+      makeBastInput({
+        type: "SERVICES",
+        items: [
+          {
+            ...serviceItem,
+            closedWorkOrderNumber: "WO-123",
+            installationId: "INST-1",
+            int: "100 Mbps",
+            iix: "50 Mbps",
+            installationAddress: "Jl. Contoh 1",
+          },
+        ],
+      }),
+    );
+
+    expect(row.attributes).toEqual({
+      closedWorkOrderNumber: "WO-123",
+      installationId: "INST-1",
+      int: "100 Mbps",
+      iix: "50 Mbps",
+      installationAddress: "Jl. Contoh 1",
+    });
+  });
 });
 
 describe("buildTypeDetails", () => {
@@ -103,8 +129,8 @@ describe("buildTypeDetails", () => {
 describe("buildReferenceFields", () => {
   it("hanya menyimpan field yang diisi", () => {
     expect(
-      buildReferenceFields({ ...emptyReferenceFields, customerId: "C-001", int: "100 Mbps" }),
-    ).toEqual({ customerId: "C-001", int: "100 Mbps" });
+      buildReferenceFields({ ...emptyReferenceFields, customerId: "C-001", contractId: "K-001" }),
+    ).toEqual({ customerId: "C-001", contractId: "K-001" });
   });
 
   it("null bila semua kosong", () => {

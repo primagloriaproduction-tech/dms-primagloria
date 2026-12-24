@@ -107,6 +107,11 @@ function toItemFormValue(item: BastRecordForForm["items"][number]): BastDraftInp
     result: attributes.result ?? "",
     completionDate: attributes.completionDate ?? "",
     workLocation: attributes.workLocation ?? "",
+    closedWorkOrderNumber: attributes.closedWorkOrderNumber ?? "",
+    installationId: attributes.installationId ?? "",
+    int: attributes.int ?? "",
+    iix: attributes.iix ?? "",
+    installationAddress: attributes.installationAddress ?? "",
     notes: item.notes ?? "",
   };
 }
@@ -146,6 +151,11 @@ export const EMPTY_BAST_ITEM: BastDraftInput["items"][number] = {
   result: "",
   completionDate: "",
   workLocation: "",
+  closedWorkOrderNumber: "",
+  installationId: "",
+  int: "",
+  iix: "",
+  installationAddress: "",
   notes: "",
 };
 

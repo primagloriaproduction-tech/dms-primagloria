@@ -21,6 +21,11 @@ const blankItem = {
   result: "",
   completionDate: "",
   workLocation: "",
+  closedWorkOrderNumber: "",
+  installationId: "",
+  int: "",
+  iix: "",
+  installationAddress: "",
   notes: "",
 };
 

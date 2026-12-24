@@ -56,21 +56,20 @@ export const bastItemSchema = z.object({
   result: optionalText(1000), // pekerjaan
   completionDate: optionalDate("Tanggal penyelesaian"), // pekerjaan
   workLocation: optionalText(200), // pekerjaan
+  closedWorkOrderNumber: optionalText(200), // jasa
+  installationId: optionalText(200), // jasa
+  int: optionalText(100), // jasa
+  iix: optionalText(100), // jasa
+  installationAddress: optionalText(500), // jasa
   notes: optionalText(500),
 });
 
 export const bastReferenceFieldsSchema = z.object({
   customerId: optionalText(200),
   contractId: optionalText(200),
-  closedWorkOrderNumber: optionalText(200),
-  installationId: optionalText(200),
   billingStartDate: optionalDate("Billing Start Date"),
   contractPeriod: optionalText(200),
   currencyId: optionalText(50),
-  installationAddress: optionalText(500),
-  itemDescription: optionalText(500),
-  int: optionalText(100),
-  iix: optionalText(100),
 });
 
 export const bastServiceDetailsSchema = z.object({

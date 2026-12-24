@@ -43,7 +43,7 @@ export type BastItemRow = {
   quantity: string | null;
   unit: string | null;
   notes: string | null;
-  /** Barang: condition. Pekerjaan: result, completionDate, workLocation. */
+  /** Barang: condition. Pekerjaan: result, completionDate, workLocation. Jasa: data instalasi. */
   attributes: Record<string, string> | null;
 };
 

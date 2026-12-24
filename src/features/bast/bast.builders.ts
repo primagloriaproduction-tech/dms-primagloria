@@ -4,6 +4,7 @@ import { ValidationError } from "@/server/errors";
 import { BAST_REFERENCE_FIELDS, type BastTypeValue, type CompanySideValue } from "./bast.constants";
 import type { BastItemRow, BastTypeDetails } from "./bast.types";
 import type { BastDraftInput } from "./schemas/bast-draft.schema";
+import { BAST_ITEM_ATTRIBUTE_KEYS } from "./bast.item-fields";
 
 /** Perusahaan menjadi penyerah, penerima, atau tidak keduanya. Tidak boleh dua-duanya. */
 export function deriveCompanySide(
@@ -27,9 +28,15 @@ export function defaultNewPartyRole(companySide: CompanySideValue): PartyRoleVal
   return companySide === "RECEIVER" ? "VENDOR" : "CUSTOMER";
 }
 
-function attributesOf(entries: Record<string, string>): Record<string, string> | null {
-  const filled = Object.fromEntries(Object.entries(entries).filter(([, value]) => value !== ""));
-  return Object.keys(filled).length > 0 ? filled : null;
+function buildItemAttributes(
+  type: BastTypeValue,
+  item: BastDraftInput["items"][number],
+): Record<string, string> | null {
+  const filled = BAST_ITEM_ATTRIBUTE_KEYS[type]
+    .map((key) => [key, item[key]] as const)
+    .filter(([, value]) => value !== "");
+
+  return filled.length > 0 ? Object.fromEntries(filled) : null;
 }
 
 /** Hanya field yang relevan untuk jenisnya yang disimpan; sisa isian dari jenis lain diabaikan. */
@@ -43,16 +50,7 @@ export function buildBastItemRows(input: Pick<BastDraftInput, "type" | "items">)
     quantity: type === "GOODS" ? item.quantity : null,
     unit: type === "GOODS" ? item.unit : null,
     notes: emptyToNull(item.notes),
-    attributes:
-      type === "GOODS"
-        ? attributesOf({ condition: item.condition })
-        : type === "WORK"
-          ? attributesOf({
-              result: item.result,
-              completionDate: item.completionDate,
-              workLocation: item.workLocation,
-            })
-          : null,
+    attributes: buildItemAttributes(type, item),
   }));
 }
 
