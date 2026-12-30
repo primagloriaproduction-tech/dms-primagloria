@@ -5,7 +5,7 @@ import { ArchiveLinks } from "@/components/document/archive-links";
 import { IssuingNotice } from "@/components/document/issuing-notice";
 import { StatusBadge } from "@/components/document/status-badge";
 import { buttonVariants } from "@/components/ui/button";
-import { retryIssueBastAction } from "@/features/bast/actions/bast.actions";
+import { cancelBastAction, createBastReplacementAction, retryIssueBastAction } from "@/features/bast/actions/bast.actions";
 import { BAST_TYPE_LABELS } from "@/features/bast/bast.constants";
 import { BastDetail } from "@/features/bast/components/bast-detail";
 import { buildBastPdfData } from "@/features/bast/pdf/bast-pdf.data";
@@ -14,6 +14,9 @@ import { parseCompanySnapshot } from "@/features/company/company-snapshot";
 import { isIssuingStale } from "@/features/documents/issuing/issuing.rules";
 import { formatDateTime } from "@/lib/format-date";
 import { requireUser } from "@/server/auth/dal";
+import { CancelDocumentPanel } from "@/components/document/cancel-document-panel";
+import { CancelledNotice } from "@/components/document/cancelled-notice";
+import { ReplacementSection } from "@/components/document/replacement-section";
 
 export const metadata: Metadata = { title: "Detail BAST" };
 
@@ -52,6 +55,26 @@ export default async function BastDetailPage({ params }: { params: Promise<{ id:
       {bast.status === "ISSUING" ? (
         <IssuingNotice isStuck={isStuck} retry={retryIssueBastAction.bind(null, bast.id)} />
       ) : null}
+
+      {bast.status === "CANCELLED" ? (
+        <CancelledNotice
+          reason={bast.cancelReason}
+          cancelledAtText={bast.cancelledAt ? formatDateTime(bast.cancelledAt) : null}
+        />
+      ) : null}
+
+      {bast.status === "ISSUED" ? (
+        <CancelDocumentPanel cancel={cancelBastAction.bind(null, bast.id)} />
+      ) : null}
+
+      <ReplacementSection
+        basePath="/bast"
+        replaces={bast.replaces}
+        replacedBy={bast.replacedBy}
+        create={
+          bast.status === "CANCELLED" ? createBastReplacementAction.bind(null, bast.id) : undefined
+        }
+      />
 
       <BastDetail
         data={data}

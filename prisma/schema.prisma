@@ -251,7 +251,7 @@ model PurchaseOrder {
   cancelledAt      DateTime?
   cancelledById    String?
   cancelReason     String?
-  replacesId       String?
+  replacesId       String?         @unique 
   version          Int       @default(1) // optimistic locking
 
   createdById String
@@ -261,7 +261,7 @@ model PurchaseOrder {
   party      Party?          @relation(fields: [partyId], references: [id], onDelete: Restrict)
   createdBy  User            @relation(fields: [createdById], references: [id])
   replaces   PurchaseOrder?  @relation("PoReplacement", fields: [replacesId], references: [id])
-  replacedBy PurchaseOrder[] @relation("PoReplacement")
+  replacedBy PurchaseOrder?  @relation("PoReplacement")
   items      PurchaseOrderItem[]
   files      DocumentFile[]
 
@@ -411,7 +411,7 @@ model BastDocument {
   cancelledAt      DateTime?
   cancelledById    String?
   cancelReason     String?
-  replacesId       String?
+  replacesId       String?         @unique
   version          Int       @default(1) // optimistic locking
 
   createdById String
@@ -423,7 +423,7 @@ model BastDocument {
   letterhead    BastLetterhead? @relation(fields: [letterheadId], references: [id], onDelete: Restrict)
   createdBy     User            @relation(fields: [createdById], references: [id])
   replaces      BastDocument?   @relation("BastReplacement", fields: [replacesId], references: [id])
-  replacedBy    BastDocument[]  @relation("BastReplacement")
+  replacedBy    BastDocument?   @relation("BastReplacement")
   items         BastItem[]
   files         DocumentFile[]
 

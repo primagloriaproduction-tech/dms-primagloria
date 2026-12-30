@@ -13,7 +13,10 @@ import { formatDateTime } from "@/lib/format-date";
 import { requireUser } from "@/server/auth/dal";
 import { ArchiveLinks } from "@/components/document/archive-links";
 import { IssuingNotice } from "@/components/document/issuing-notice";
-import { retryIssuePoAction } from "@/features/purchase-order/actions/po.actions";
+import { cancelPoAction,createPoReplacementAction, retryIssuePoAction } from "@/features/purchase-order/actions/po.actions";
+import { CancelledNotice } from "@/components/document/cancelled-notice";
+import { CancelDocumentPanel } from "@/components/document/cancel-document-panel";
+import { ReplacementSection } from "@/components/document/replacement-section";
 
 export const metadata: Metadata = { title: "Detail Purchase Order" };
 
@@ -59,6 +62,26 @@ export default async function PurchaseOrderDetailPage({
       {po.status === "ISSUING" ? (
         <IssuingNotice isStuck={isStuck} retry={retryIssuePoAction.bind(null, po.id)} />
       ) : null}
+
+      {po.status === "CANCELLED" ? (
+        <CancelledNotice
+          reason={po.cancelReason}
+          cancelledAtText={po.cancelledAt ? formatDateTime(po.cancelledAt) : null}
+        />
+      ) : null}
+
+      {po.status === "ISSUED" ? (
+        <CancelDocumentPanel cancel={cancelPoAction.bind(null, po.id)} />
+      ) : null}
+
+      <ReplacementSection
+        basePath="/purchase-orders"
+        replaces={po.replaces}
+        replacedBy={po.replacedBy}
+        create={
+          po.status === "CANCELLED" ? createPoReplacementAction.bind(null, po.id) : undefined
+        }
+      />
 
       <PoDetail
         data={data}

@@ -43,6 +43,9 @@ export async function deleteBastDraftAction(id: string) {
 }
 
 import { issueBast, retryIssueBast } from "../services/bast-issue.service";
+import { cancelReasonSchema } from "@/features/documents/cancellation/cancel-reason";
+import { cancelBast } from "../services/bast-cancel.service";
+import { createBastReplacement } from "../services/bast-replacement.service";
 
 export async function issueBastDraftAction(id: string, expectedVersion: number) {
   return runAction(async () => {
@@ -61,5 +64,24 @@ export async function retryIssueBastAction(id: string) {
     revalidatePath(BAST_LIST_PATH);
     revalidatePath(`${BAST_LIST_PATH}/${id}`);
     return result;
+  });
+}
+
+export async function cancelBastAction(id: string, reason: string) {
+  return runAction(async () => {
+    const user = await requireUser();
+    await cancelBast(user.id, id, cancelReasonSchema.parse(reason));
+    revalidatePath(BAST_LIST_PATH);
+    revalidatePath(`${BAST_LIST_PATH}/${id}`);
+  });
+}
+
+export async function createBastReplacementAction(sourceId: string) {
+  return runAction(async () => {
+    const user = await requireUser();
+    const draft = await createBastReplacement(user.id, sourceId);
+    revalidatePath(BAST_LIST_PATH);
+    revalidatePath(`${BAST_LIST_PATH}/${sourceId}`);
+    return draft;
   });
 }

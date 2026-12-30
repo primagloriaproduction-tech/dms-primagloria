@@ -4,14 +4,13 @@ import { recordAudit } from "@/features/audit/audit.service";
 import type { CompanySnapshot } from "@/features/company/company-snapshot";
 import { getCompanySnapshot, loadSnapshotLogo } from "@/features/company/services/company.service";
 import { toSafeFileName } from "@/lib/file-name";
-import { sha256Hex } from "@/lib/hash";
-import { AppError, NotFoundError } from "@/server/errors";
-import { storage } from "@/server/storage";
+import { NotFoundError } from "@/server/errors";
 import { buildPoPdfData, logoFormatFromMime, type PoRecordForPdf } from "../pdf/po-pdf.data";
 import { PoDocument } from "../pdf/po-pdf-document";
 import type { PdfLogo } from "../pdf/po-pdf.types";
 import { findIssuedPdfFile, findPurchaseOrderById } from "../repositories/po.repository";
 import { readArchivedPdf } from "@/features/documents/issuing/read-archived-pdf";
+import { presentArchivedPdf } from "@/features/documents/cancellation/present-archived-pdf";
 
 type PurchaseOrderRecord = NonNullable<Awaited<ReturnType<typeof findPurchaseOrderById>>>;
 type PdfRequest = { userId: string; disposition: "inline" | "attachment" };
@@ -56,7 +55,7 @@ async function getArchivedPdf(po: PurchaseOrderRecord, request: PdfRequest): Pro
     metadata: { documentNumber: po.documentNumber, disposition: request.disposition },
   });
 
-  return { buffer, fileName: toSafeFileName(po.documentNumber ?? po.id) };
+    return presentArchivedPdf(buffer, po.documentNumber ?? po.id, po.status);
 }
 
 export async function getPoPdf(id: string, request: PdfRequest): Promise<PdfResult> {

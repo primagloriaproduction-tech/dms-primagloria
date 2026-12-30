@@ -11,6 +11,7 @@ import { buildBastPdfData, type BastRecordForPdf } from "../pdf/bast-pdf.data";
 import type { BastPdfLetterhead } from "../pdf/bast-pdf.types";
 import { findBastById, findIssuedBastPdfFile } from "../repositories/bast.repository";
 import { buildLetterheadSnapshot, loadPdfLetterhead } from "./bast-letterhead.service";
+import { presentArchivedPdf } from "@/features/documents/cancellation/present-archived-pdf";
 
 type BastRecord = NonNullable<Awaited<ReturnType<typeof findBastById>>>;
 type PdfRequest = { userId: string; disposition: "inline" | "attachment" };
@@ -50,7 +51,7 @@ async function getArchivedPdf(bast: BastRecord, request: PdfRequest): Promise<Pd
     metadata: { documentNumber: bast.documentNumber, disposition: request.disposition },
   });
 
-  return { buffer, fileName: toSafeFileName(bast.documentNumber ?? bast.id) };
+  return presentArchivedPdf(buffer, bast.documentNumber ?? bast.id, bast.status);
 }
 
 export async function getBastPdf(id: string, request: PdfRequest): Promise<PdfResult> {

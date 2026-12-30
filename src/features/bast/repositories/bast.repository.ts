@@ -165,6 +165,21 @@ export function findBastDetail(id: string, db: Db = prisma) {
     include: {
       items: { orderBy: { lineNo: "asc" } },
       createdBy: { select: { name: true } },
+      replaces: { select: { id: true, documentNumber: true } },
+      replacedBy: { select: { id: true, documentNumber: true } },
     },
   });
+}
+
+export async function markBastCancelled(
+  id: string,
+  cancelledById: string,
+  cancelReason: string,
+  db: Db = prisma,
+): Promise<number> {
+  const { count } = await db.bastDocument.updateMany({
+    where: { id, status: "ISSUED" },
+    data: { status: "CANCELLED", cancelledAt: new Date(), cancelledById, cancelReason },
+  });
+  return count;
 }
