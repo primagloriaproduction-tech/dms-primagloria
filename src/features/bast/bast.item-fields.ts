@@ -41,13 +41,11 @@ export const BAST_ITEM_FIELDS: Record<BastTypeValue, ItemFieldConfig[]> = {
     { name: "notes", label: "Keterangan", input: "text", wide: true },
   ],
   SERVICES: [
-    { name: "name", label: "Nama layanan (Item Description)", input: "text", wide: true },
+    { name: "name", label: "Nama layanan", input: "text", wide: true },
     { name: "description", label: "Deskripsi layanan", input: "textarea", wide: true },
-    { name: "closedWorkOrderNumber", label: "Closed Work Order Number", input: "text" },
-    { name: "installationId", label: "Installation ID", input: "text" },
-    { name: "int", label: "INT", input: "text" },
-    { name: "iix", label: "IIX", input: "text" },
-    { name: "installationAddress", label: "Installation Address", input: "textarea", wide: true },
+    { name: "closedWorkOrderNumber", label: "Nomor Work Order", input: "text" },
+    { name: "installationId", label: "ID Instalasi", input: "text" },
+    { name: "installationAddress", label: "Alamat Instalasi", input: "textarea", wide: true },
     { name: "notes", label: "Catatan", input: "text", wide: true },
   ],
 };
@@ -56,5 +54,5 @@ export const BAST_ITEM_FIELDS: Record<BastTypeValue, ItemFieldConfig[]> = {
 export const BAST_ITEM_ATTRIBUTE_KEYS: Record<BastTypeValue, (keyof BastItemInput)[]> = {
   GOODS: ["condition"],
   WORK: ["result", "completionDate", "workLocation"],
-  SERVICES: ["closedWorkOrderNumber", "installationId", "int", "iix", "installationAddress"],
+  SERVICES: ["closedWorkOrderNumber", "installationId", "installationAddress"],
 };

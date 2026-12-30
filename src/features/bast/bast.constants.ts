@@ -17,11 +17,11 @@ export const BAST_MAX_ITEMS = 200; // batas teknis
 /** Field referensi opsional (keputusan K-9). Satu sumber untuk skema, form, dan PDF. */
 /** Field referensi tingkat dokumen (keputusan K-9). Satu sumber untuk skema, form, dan PDF. */
 export const BAST_REFERENCE_FIELDS = [
-  { key: "customerId", label: "Customer ID" },
-  { key: "contractId", label: "Contract ID" },
-  { key: "billingStartDate", label: "Billing Start Date" },
-  { key: "contractPeriod", label: "Contract Period" },
-  { key: "currencyId", label: "Currency ID" },
+  { key: "customerId", label: "ID Pelanggan" },
+  { key: "contractId", label: "ID Kontrak" },
+  { key: "billingStartDate", label: "Tanggal Mulai Penagihan" },
+  { key: "contractPeriod", label: "Masa Kontrak" },
+  { key: "currencyId", label: "Mata Uang" },
 ] as const;
 
 export type BastReferenceKey = (typeof BAST_REFERENCE_FIELDS)[number]["key"];

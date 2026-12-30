@@ -17,6 +17,8 @@ import { requireUser } from "@/server/auth/dal";
 import { CancelDocumentPanel } from "@/components/document/cancel-document-panel";
 import { CancelledNotice } from "@/components/document/cancelled-notice";
 import { ReplacementSection } from "@/components/document/replacement-section";
+import { findEntityHistory } from "@/features/audit/audit.query";
+import { DocumentHistory } from "@/components/document/document-history";
 
 export const metadata: Metadata = { title: "Detail BAST" };
 
@@ -27,7 +29,7 @@ export default async function BastDetailPage({ params }: { params: Promise<{ id:
   const bast = await getBastDetail(id);
   if (!bast) notFound();
   if (bast.status === "DRAFT") redirect(`/bast/${bast.id}/edit`);
-
+  const history = await findEntityHistory("BastDocument", bast.id);
   const company = parseCompanySnapshot(bast.companySnapshot);
   const data = buildBastPdfData(bast, company, { isDraft: false });
   const hasArchive = bast.status === "ISSUED" || bast.status === "CANCELLED";
@@ -81,6 +83,8 @@ export default async function BastDetailPage({ params }: { params: Promise<{ id:
         createdBy={bast.createdBy.name}
         issuedAtText={bast.issuedAt ? formatDateTime(bast.issuedAt) : null}
       />
+  
+      <DocumentHistory entries={history} />
     </div>
   );
 }

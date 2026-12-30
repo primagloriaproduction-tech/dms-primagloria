@@ -67,7 +67,7 @@ export const bastItemSchema = z.object({
 export const bastReferenceFieldsSchema = z.object({
   customerId: optionalText(200),
   contractId: optionalText(200),
-  billingStartDate: optionalDate("Billing Start Date"),
+  billingStartDate: optionalDate("Tanggal Mulai Penagihan"),
   contractPeriod: optionalText(200),
   currencyId: optionalText(50),
 });

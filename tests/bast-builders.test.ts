@@ -78,7 +78,7 @@ describe("buildBastItemRows", () => {
     expect(row.quantity).toBeNull();
   });
 
-  it("BAST jasa menyimpan field instalasi sebagai atribut item", () => {
+  it("BAST jasa hanya menyimpan atribut layanan yang didukung", () => {
     const [row] = buildBastItemRows(
       makeBastInput({
         type: "SERVICES",
@@ -98,8 +98,6 @@ describe("buildBastItemRows", () => {
     expect(row.attributes).toEqual({
       closedWorkOrderNumber: "WO-123",
       installationId: "INST-1",
-      int: "100 Mbps",
-      iix: "50 Mbps",
       installationAddress: "Jl. Contoh 1",
     });
   });

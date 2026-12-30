@@ -56,24 +56,23 @@ export const BAST_PDF_COLUMNS: Record<BastTypeValue, ColumnDefinition[]> = {
     { label: "Keterangan", widthPercent: 14, cell: (i) => cell(i.notes) },
   ],
   SERVICES: [
-    { label: "BAST Number", widthPercent: 13, cell: (_i, c) => cell(c.documentNumberText) },
+    { label: "Nomor BAST", widthPercent: 13, cell: (_i, c) => cell(c.documentNumberText) },
     {
-      label: "Closed Work Order Number",
+      label: "Nomor Work Order",
       widthPercent: 13,
       cell: (i) => cell(i.attributes.closedWorkOrderNumber),
     },
-    { label: "Installation ID", widthPercent: 12, cell: (i) => cell(i.attributes.installationId) },
+    { label: "ID Instalasi", widthPercent: 13, cell: (i) => cell(i.attributes.installationId) },
     {
-      label: "Item Description",
-      widthPercent: 19,
+      label: "Nama Layanan",
+      widthPercent: 26,
       cell: (i) => cell(i.name, joinNotes(i.description, i.notes)),
     },
-    { label: "INT", widthPercent: 7, cell: (i) => cell(i.attributes.int) },
-    { label: "IIX", widthPercent: 7, cell: (i) => cell(i.attributes.iix) },
     {
-      label: "Installation Address",
-      widthPercent: 29,
+      label: "Alamat Instalasi",
+      widthPercent: 35,
       cell: (i) => cell(i.attributes.installationAddress),
     },
+  
   ],
 };

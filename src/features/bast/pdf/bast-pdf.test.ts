@@ -54,7 +54,7 @@ describe("PDF BAST", () => {
     expect(data.table.columns).toHaveLength(7);
     expect(data.signatures.map((s) => s.heading)).toEqual(["Customer", "Yang Menyerahkan"]);
     expect(data.sections.flatMap((s) => s.fields)).toContainEqual({
-      label: "Billing Start Date",
+      label: "Tanggal Mulai Penagihan",
       value: "01/01/2027",
     });
   });

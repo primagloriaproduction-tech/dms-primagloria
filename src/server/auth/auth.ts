@@ -7,6 +7,8 @@ import { prisma } from "@/server/db";
 import { env } from "@/server/env";
 import { hashPassword, verifyPassword } from "./password";
 import { PASSWORD_MIN_LENGTH } from "@/lib/schemas/password";
+import { APIError, createAuthMiddleware } from "better-auth/api";
+import { buildFailedLoginAudit } from "./failed-login";
 
 export const auth = betterAuth({
   secret: env.BETTER_AUTH_SECRET,
@@ -42,6 +44,21 @@ export const auth = betterAuth({
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
     },
+  },
+
+  hooks: {
+    after: createAuthMiddleware(async (ctx) => {
+      const isFailedSignIn =
+        ctx.path === "/sign-in/email" && ctx.context.returned instanceof APIError;
+      if (!isFailedSignIn) return;
+
+      // Kegagalan audit tidak boleh mengubah respons login.
+      try {
+        await recordAudit(buildFailedLoginAudit(ctx.body, ctx.headers));
+      } catch (error) {
+        console.error("Gagal mencatat audit login gagal", error);
+      }
+    }),
   },
 
   databaseHooks: {

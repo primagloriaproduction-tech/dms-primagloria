@@ -9,7 +9,7 @@ export const BAST_PDF_TITLES: Record<BastTypeValue, string> = {
 export const BAST_TABLE_TITLES: Record<BastTypeValue, string> = {
   GOODS: "Daftar Barang",
   WORK: "Daftar Pekerjaan",
-  SERVICES: "SERVICE INFORMATION",
+  SERVICES: "INFORMASI LAYANAN", 
 };
 
 export const BAST_PDF_LABELS = {
@@ -23,11 +23,11 @@ export const BAST_PDF_LABELS = {
   taxNumber: "NPWP",
   phone: "Telp",
   reference: "Informasi Referensi",
-  billing: "BILLING INFORMATION",
-  customerName: "Customer Name",
-  servicePeriod: "Service Period",
-  contractInfo: "Contract Information",
-  additionalInfo: "Additional Information",
+  billing: "INFORMASI PENAGIHAN",
+  customerName: "Nama Pelanggan",
+  contractInfo: "Informasi Kontrak",
+  servicePeriod: "Masa Layanan",
+  additionalInfo: "Informasi Tambahan",
   notes: "Catatan",
   draftWatermark: "DRAFT",
   page: (current: number, total: number) => `Halaman ${current} dari ${total}`,
